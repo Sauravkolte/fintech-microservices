@@ -1,0 +1,32 @@
+ 
+# Java / Maven build output
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# SECRETS — never commit these
+.env
+*.pem
+*.key
+*.p12
+*.jks
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Windows OS files
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Docker overrides
+docker-compose.override.yml
