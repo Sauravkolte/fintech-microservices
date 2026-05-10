@@ -10,11 +10,6 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * RouteConfig — Defines all routes for every microservice.
- *
- * Each route has:
- *  - Path: which URL pattern to match
- *  - URI: which service to forward to
- *  - Filters: auth, circuit breaker, headers
  */
 @Configuration
 @RequiredArgsConstructor
@@ -44,61 +39,43 @@ public class RouteConfig {
     public RouteLocator routes(RouteLocatorBuilder builder) {
         return builder.routes()
 
-            // ── AUTH SERVICE (public — no JWT required) ──
+            // ── AUTH SERVICE (public) ─────────────────────
             .route("auth-service", r -> r
                 .path("/v1/auth/**")
                 .filters(f -> f
-                    .addRequestHeader("X-Gateway-Source",
-                            "api-gateway")
-                    .circuitBreaker(cb -> cb
-                        .setName("auth-cb")
-                        .setFallbackUri("forward:/fallback/auth"))
+                    .addRequestHeader("X-Gateway-Source", "api-gateway")
                 )
                 .uri(authServiceUrl)
             )
 
-            // ── ACCOUNT SERVICE (protected) ──────────────
+            // ── ACCOUNT SERVICE (protected) ───────────────
             .route("account-service", r -> r
                 .path("/v1/accounts/**")
                 .filters(f -> f
                     .filter(authenticationFilter.apply(
                             new AuthenticationFilter.Config()))
-                    .addRequestHeader("X-Gateway-Source",
-                            "api-gateway")
-                    .circuitBreaker(cb -> cb
-                        .setName("account-cb")
-                        .setFallbackUri(
-                                "forward:/fallback/account"))
+                    .addRequestHeader("X-Gateway-Source", "api-gateway")
                 )
                 .uri(accountServiceUrl)
             )
 
-            // ── TRANSACTION SERVICE (protected) ──────────
+            // ── TRANSACTION SERVICE (protected) ───────────
             .route("transaction-service", r -> r
                 .path("/v1/transactions/**")
                 .filters(f -> f
                     .filter(authenticationFilter.apply(
                             new AuthenticationFilter.Config()))
-                    .addRequestHeader("X-Gateway-Source",
-                            "api-gateway")
-                    .circuitBreaker(cb -> cb
-                        .setName("transaction-cb")
-                        .setFallbackUri(
-                                "forward:/fallback/transaction"))
+                    .addRequestHeader("X-Gateway-Source", "api-gateway")
                 )
                 .uri(transactionServiceUrl)
             )
 
-            // ── NOTIFICATION SERVICE (protected) ─────────
+            // ── NOTIFICATION SERVICE (protected) ──────────
             .route("notification-service", r -> r
                 .path("/v1/notifications/**")
                 .filters(f -> f
                     .filter(authenticationFilter.apply(
                             new AuthenticationFilter.Config()))
-                    .circuitBreaker(cb -> cb
-                        .setName("notification-cb")
-                        .setFallbackUri(
-                                "forward:/fallback/notification"))
                 )
                 .uri(notificationServiceUrl)
             )
@@ -109,9 +86,6 @@ public class RouteConfig {
                 .filters(f -> f
                     .filter(authenticationFilter.apply(
                             new AuthenticationFilter.Config()))
-                    .circuitBreaker(cb -> cb
-                        .setName("kyc-cb")
-                        .setFallbackUri("forward:/fallback/kyc"))
                 )
                 .uri(kycServiceUrl)
             )
@@ -122,10 +96,6 @@ public class RouteConfig {
                 .filters(f -> f
                     .filter(authenticationFilter.apply(
                             new AuthenticationFilter.Config()))
-                    .circuitBreaker(cb -> cb
-                        .setName("lending-cb")
-                        .setFallbackUri(
-                                "forward:/fallback/lending"))
                 )
                 .uri(lendingServiceUrl)
             )
