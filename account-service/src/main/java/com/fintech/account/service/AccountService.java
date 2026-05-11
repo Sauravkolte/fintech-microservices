@@ -151,4 +151,27 @@ public class AccountService {
                 .createdAt(account.getCreatedAt())
                 .build();
     }
+    @Transactional
+    public Account adjustBalance(String accountId,
+            java.math.BigDecimal amount, String operation) {
+
+        Account account = accountRepository
+                .findById(UUID.fromString(accountId))
+                .orElseThrow(() -> new RuntimeException(
+                    "Account not found: " + accountId));
+
+        if ("DEBIT".equals(operation)) {
+            if (account.getBalance().compareTo(amount) < 0) {
+                throw new RuntimeException("Insufficient funds");
+            }
+            account.setBalance(account.getBalance().subtract(amount));
+        } else if ("CREDIT".equals(operation)) {
+            account.setBalance(account.getBalance().add(amount));
+        }
+
+        account.setUpdatedAt(java.time.LocalDateTime.now());
+        account = accountRepository.save(account);
+        eventPublisher.publishBalanceUpdated(account);
+        return account;
+    }
 }
