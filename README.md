@@ -470,6 +470,6 @@ This architecture is designed with the following regulatory frameworks in mind:
 
 ⭐ **Star this repo if you found it useful!** ⭐
 
-Built with ☕ Java and Spring Boot
+Built with Java and Spring Boot
 
 </div>
